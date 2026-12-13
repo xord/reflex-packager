@@ -43,10 +43,11 @@ module Reflex
       end# self
 
       def initialize(
-        config, verbose: false, pack: false, notarize: [], generic: false, appstore: false)
+        config, verbose: false, pack: false, notarize: [], generic: false, appstore: false,
+        excludes: true)
 
         @config, @verbose, @pack, @notarize = config, verbose, pack, notarize || []
-        @generic, @appstore                 = generic, appstore
+        @generic, @appstore, @excludes      = generic, appstore, excludes
       end
 
       attr_reader :config
@@ -64,6 +65,13 @@ module Reflex
       #
       def pack?()
         @pack
+      end
+
+      # Whether the excludes of the config take their files out of the app,
+      # or not, as for an app to develop with.
+      #
+      def excludes?()
+        @excludes
       end
 
       # The steps of the notarization, having Apple check the app for the
@@ -236,7 +244,7 @@ module Reflex
       def copy_app_files(dir = 'app')
         FileUtils.rm_rf app_dir
         FileUtils.mkdir_p app_dir
-        config.app_files.each do |file|
+        config.app_files(excludes: excludes?).each do |file|
           dest = File.join app_dir, file
           FileUtils.mkdir_p File.dirname(dest)
           FileUtils.cp File.join(config.dir, file), dest

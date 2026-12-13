@@ -90,6 +90,7 @@ module Reflex
           on '--config PATH',      "config file path (default: DIR/#{profile.config_files.first})"
           on '--generate-only',    'generate project files but do not build'
           on '--pack',             'put the files of the app together in a data file, for a release'
+          on '--no-excludes',      'keep the files of excludes in the app, to develop with'
           on '--generic',          'package the app signed with Developer ID, also with --appstore'
           on '--appstore',         'package the app for the Mac App Store, only it unless --generic'
           on '--notarize',         'have Apple check the app with Developer ID, on macos'
@@ -118,7 +119,9 @@ module Reflex
           pack:     params[:pack],
           notarize: notarize.first,
           generic:  params[:generic],
-          appstore: params[:appstore]
+          appstore: params[:appstore],
+          # false of --no-excludes, the option itself
+          excludes: !params.key?(:'no-excludes')
         ).package generate_only: params[:'generate-only']
       end
 

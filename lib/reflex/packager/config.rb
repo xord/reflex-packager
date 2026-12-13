@@ -113,10 +113,13 @@ module Reflex
       # project directory: the files only, with the ones in the directories
       # matched, for excludes to take out a file in them.
       #
+      # @param [Boolean] excludes whether excludes take their files out,
+      #   or not, as for an app to develop with
+      #
       # @return [Array<String>] relative paths
       #
-      def app_files()
-        excluded = glob_files [*EXCLUDES, *@profile.config_files, *@excludes]
+      def app_files(excludes: true)
+        excluded = glob_files [*EXCLUDES, *@profile.config_files, *(@excludes if excludes)]
         (glob_files([@main, *@files]) - excluded).reject {_1.start_with? '.'}.sort
       end
 

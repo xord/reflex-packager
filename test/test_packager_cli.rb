@@ -142,6 +142,17 @@ class TestPackagerCLI < Test::Unit::TestCase
       end
     end
 
+    # the files of excludes are kept only by --no-excludes
+    tmpdir do
+      create 'myapp'
+      File.write 'myapp/reflex.yml', "excludes: [lib/myapp/app.rb]\n", mode: 'a'
+      args = ['--generate-only', '--platform', 'windows', 'myapp']
+      cli.package ['--no-excludes', *args]
+      assert  File.exist?('myapp/.build/windows/lib/app/lib/myapp/app.rb')
+      cli.package args
+      assert !File.exist?('myapp/.build/windows/lib/app/lib/myapp/app.rb')
+    end
+
     tmpdir do
       create 'myapp'
       cli.package ['--generate-only', '--platform', 'windows', 'myapp']

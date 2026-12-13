@@ -160,8 +160,9 @@ module Reflex
           rm_rf File.dirname(platform.platform_dir)
         end
 
+        # with the files of excludes too by excludes=false, to develop with
         file app_path => srcs do
-          reflex_package.call '--pack', '.'
+          reflex_package.call '--pack', *('--no-excludes' unless get_env :excludes, true), '.'
         end
 
         file archive_path => app_path do

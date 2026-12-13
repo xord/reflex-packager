@@ -282,6 +282,8 @@ class TestPackagerConfig < Test::Unit::TestCase
     tmpdir yaml: "files: ['lib/**/*', res]\nexcludes: [lib/a/debug.rb, 'res/*.wav']" do |dir|
       %w[lib/a/b.rb lib/a/debug.rb res/c.png res/d.wav].each {touch _1}
       assert_equal %w[lib/a/b.rb main.rb res/c.png], load_config(dir).app_files
+      assert_equal %w[lib/a/b.rb lib/a/debug.rb main.rb res/c.png res/d.wav],
+        load_config(dir).app_files(excludes: false)
     end
 
     tmpdir yaml: "files: [lib, ./res]\nexcludes: [./lib/a/debug.rb, res/d.wav]" do |dir|

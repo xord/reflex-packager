@@ -111,6 +111,7 @@ reflex package [options] [DIR]
   --config PATH         config file path (default: DIR/reflex.yml)
   --generate-only       generate project files but do not build
   --pack                put the files of the app together in a data file, for a release
+  --no-excludes         keep the files of excludes in the app, to develop with
   --generic             package the app signed with Developer ID, also with --appstore
   --appstore            package the app for the Mac App Store, only it unless --generic
   --notarize            have Apple check the app with Developer ID, on macos
@@ -184,7 +185,7 @@ macos:
 | `main` | `main.rb` | Entry point script |
 | `icon` | none | Path to an icon image (PNG) |
 | `files` | none | Additional files to bundle (glob patterns); the dotfiles in a directory are bundled only by their own names |
-| `excludes` | none | Files not to bundle out of `files` (glob patterns), such as the ones only for development |
+| `excludes` | none | Files not to bundle out of `files` (glob patterns), such as the ones only for development, which `--no-excludes`, or `rake package excludes=false`, keeps in the app |
 | `macos.bundle_id` | none | Bundle identifier, which macOS needs and tells the app by, not to be changed once the app is out; `reflex new` writes one |
 | `macos.deployment_target` | `11.0` | Minimum macOS version |
 | `macos.archs` | `[arm64, x86_64]` | Target architectures |
