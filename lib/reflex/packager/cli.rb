@@ -4,6 +4,7 @@ require 'erb'
 require 'etc'
 require 'optparse'
 require 'fileutils'
+require 'xot/util'
 require 'xot/block_util'
 
 
@@ -90,7 +91,8 @@ module Reflex
           on '--config PATH',      "config file path (default: DIR/#{profile.config_files.first})"
           on '--generate-only',    'generate project files but do not build'
           on '--pack',             'put the files of the app together in a data file, for a release'
-          on '--no-excludes',      'keep the files of excludes in the app, to develop with'
+          on '--no-excludes',
+            'keep the files of excludes in the app, to develop with, not on CI'
           on '--generic',          'package the app signed with Developer ID, also with --appstore'
           on '--appstore',         'package the app for the Mac App Store, only it unless --generic'
           on '--notarize',         'have Apple check the app with Developer ID, on macos'
@@ -108,6 +110,10 @@ module Reflex
         raise Error, '--notarize-wait packages nothing, not with --appstore' if
           id && params[:appstore]
         return AppStoreConnect.new.wait_until_notarized id if id
+
+        # the files of excludes are not for an app made on CI, which releases
+        raise Error, '--no-excludes is to develop with, not on CI' if
+          params.key?(:'no-excludes') && Xot.ci?
 
         dir      = argv.shift || '.'
         platform = (params[:platform] || platform).to_sym

@@ -147,10 +147,17 @@ class TestPackagerCLI < Test::Unit::TestCase
       create 'myapp'
       File.write 'myapp/reflex.yml', "excludes: [lib/myapp/app.rb]\n", mode: 'a'
       args = ['--generate-only', '--platform', 'windows', 'myapp']
-      cli.package ['--no-excludes', *args]
+      # not on CI, where these tests run too
+      with_env('GITHUB_ACTIONS' => nil) {cli.package ['--no-excludes', *args]}
       assert  File.exist?('myapp/.build/windows/lib/app/lib/myapp/app.rb')
       cli.package args
       assert !File.exist?('myapp/.build/windows/lib/app/lib/myapp/app.rb')
+
+      # to develop with: not on CI, which releases
+      error = with_env 'GITHUB_ACTIONS' => 'true' do
+        assert_raise(RP::Error) {cli.package ['--no-excludes', *args]}
+      end
+      assert_include error.message, 'on CI'
     end
 
     tmpdir do

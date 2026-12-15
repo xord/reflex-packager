@@ -36,7 +36,8 @@ module Reflex
         reflex_package = -> *args do
           sh RbConfig.ruby, profile.executable, 'package', *args
         end
-        appstore       = -> {'--appstore' if config.upload.appstore? && get_env(:appstore, false)}
+        appstore       = -> {'--appstore' if config.upload.appstore? && get_env_bool(:appstore)}
+        no_excludes    = -> {'--no-excludes' unless get_env_bool :excludes, true}
         no_upload      = -> key do
           puts "not uploading, by upload.#{key} of #{profile.config_files.first}"
         end
@@ -61,14 +62,15 @@ module Reflex
           desc 'notarize the application, waiting for Apple to check it, ' +
             'and package it for the Mac App Store too by appstore=true, with upload.appstore'
           task :notarize do
-            reflex_package.call '--pack', '--notarize', *appstore.call, '.'
+            reflex_package.call '--pack', '--notarize', *appstore.call, *no_excludes.call, '.'
           end
 
           namespace :notarize do
             desc 'submit the application to be notarized, not waiting for it, ' +
               'and package it for the Mac App Store too by appstore=true, with upload.appstore'
             task :submit do
-              reflex_package.call '--pack', '--notarize-submit', *appstore.call, '.'
+              reflex_package.call(
+                '--pack', '--notarize-submit', *appstore.call, *no_excludes.call, '.')
             end
 
             desc 'wait for the notarization of id=ID, by the API key'
@@ -111,7 +113,7 @@ module Reflex
             task :itchio => archive_path do
               # on CI, where butler can not be logged in
               raise 'no BUTLER_API_KEY to upload to itch.io' if
-                ENV['GITHUB_ACTIONS'] && ENV['BUTLER_API_KEY'].to_s.empty?
+                ci? && ENV['BUTLER_API_KEY'].to_s.empty?
               Stores::Itchio.new(config.upload.itchio_project).upload archive_path,
                 channel: Packager.default_platform.to_s, version: config.version
             end
@@ -160,9 +162,8 @@ module Reflex
           rm_rf File.dirname(platform.platform_dir)
         end
 
-        # with the files of excludes too by excludes=false, to develop with
         file app_path => srcs do
-          reflex_package.call '--pack', *('--no-excludes' unless get_env :excludes, true), '.'
+          reflex_package.call '--pack', *no_excludes.call, '.'
         end
 
         file archive_path => app_path do
